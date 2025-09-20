@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egypt 2025: Student Startup Venture Analyzer</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f0fa 0%, #e6d6ff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        .excel-sheet {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #d8c2f0;
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.2);
+            margin: 20px;
+            padding: 20px;
+            min-height: 80vh;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease-out;
+        }
+        .tab-navigation {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to right, #8A2BE2, #9370DB);
+            border-bottom: 3px solid #d8c2f0;
+            padding: 15px 0;
+            z-index: 100;
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .tab-navigation .flex {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .tab-button {
+                padding: 10px 15px;
+                margin: 5px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tab-button {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            .excel-sheet {
+                margin: 10px;
+                padding: 15px;
+            }
+            .grid-table th, .grid-table td {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            .swot-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-button {
+                padding: 6px 10px;
+                margin: 3px;
+                font-size: 0.7rem;
+            }
+            .metric-card {
+                padding: 15px;
+                margin: 10px;
+            }
+            .marketing-mix-table th, .marketing-mix-table td {
+                padding: 8px;
+                font-size: 0.8rem;
+            }
+        }
+        .tab-button {
+            background: linear-gradient(to bottom, #e6d6ff, #d0b0ff);
+            border: 2px solid #d8c2f0;
+            border-bottom: none;
+            padding: 15px 30px;
+            margin: 0 8px;
+            cursor: pointer;
+            border-radius: 12px 12px 0 0;
+            color: #4B0082;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 -3px 10px rgba(138, 43, 226, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+        .tab-button:hover::before {
+            left: 100%;
+        }
+        .tab-button:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 -5px 15px rgba(138, 43, 226, 0.4);
+        }
+        .tab-button.active {
+            background: linear-gradient(to bottom, white, #f8f0ff);
+            font-weight: 800;
+            color: #8A2BE2;
+            box-shadow: 0 -5px 20px rgba(138, 43, 226, 0.5);
+            transform: translateY(-10px);
+        }
+        .grid-table {
+            border-collapse: collapse;
+            width: 100%;
+            animation: slideInUp 0.6s ease-out;
+        }
+        .grid-table th, .grid-table td {
+            border: 2px solid #d8c2f0;
+            padding: 15px;
+            text-align: left;
+        }
+        .grid-table th {
+            background: linear-gradient(to bottom right, #f0e6ff, #e6d6ff);
+            font-weight: 800;
+            color: #4B0082;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .grid-table tr:nth-child(even) {
+            background-color: rgba(248, 240, 255, 0.5);
+        }
+        .metric-card {
+            border: 2px solid #d8c2f0;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f0ff 0%, #e6d6ff 100%);
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform: perspective(1px) translateZ(0);
+        }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transition: 0.5s;
+        }
+        .metric-card:hover::before {
+            left: 100%;
+        }
+        .metric-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(138, 43, 226, 0.3);
+        }
+        .swot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 25px 0;
+        }
+        .swot-cell {
+            border: 2px solid #d8c2f0;
+            padding: 25px;
+            min-height: 180px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #faf5ff 0%, #f0e6ff 100%);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .swot-cell:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.2);
+        }
+        .swot-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+        .swot-cell:nth-child(1)::before { background: linear-gradient(to bottom, #4CAF50, #2E7D32); }
+        .swot-cell:nth-child(2)::before { background: linear-gradient(to bottom, #F44336, #C62828); }
+        .swot-cell:nth-child(3)::before { background: linear-gradient(to bottom, #2196F3, #1565C0); }
+        .swot-cell:nth-child(4)::before { background: linear-gradient(to bottom, #FFC107, #EF6C00); }
+        .swot-title {
+            font-weight: 800;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #d8c2f0;
+            color: #4B0082;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .marketing-mix-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 25px 0;
+            animation: fadeIn 0.8s ease-out;
+        }
+        .marketing-mix-table th, .marketing-mix-table td {
+            border: 2px solid #d8c2f0;
+            padding: 15px;
+            text-align: left;
+        }
+        .marketing-mix-table th {
+            background: linear-gradient(to bottom right, #f0e6ff, #e6d6ff);
+            width: 20%;
+            color: #4B0082;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        h1, h2, h3 {
+            color: #4B0082;
+            position: relative;
+            display: inline-block;
+        }
+        h1::after, h2::after, h3::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50%;
+            height: 3px;
+            background: linear-gradient(to right, #8A2BE2, #BA55D3);
+            border-radius: 3px;
+        }
+        .text-purple-600 {
+            color: #800080;
+            font-weight: 700;
+        }
+        .text-green-600 {
+            color: #4B0082;
+            font-weight: 700;
+        }
+        .text-red-600 {
+            color: #8A2BE2;
+            font-weight: 700;
+        }
+        .text-blue-600 {
+            color: #9370DB;
+            font-weight: 700;
+        }
+        .text-yellow-600 {
+            color: #BA55D3;
+            font-weight: 700;
+        }
+        .chart-container {
+            position: relative;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1);
+            animation: pulse 2s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1); }
+            50% { box-shadow: 0 5px 25px rgba(138, 43, 226, 0.3); }
+            100% { box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1); }
+        }
+        .shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg);
+            transition: all 0.8s;
+        }
+        .shine:hover::after {
+            left: 120%;
+        }
+    </style>
+</head>
+<body class="bg-gray-200">
+
+    <div class="excel-sheet" id="content-area">
+        <!-- Content will be dynamically loaded here -->
+    </div>
+        <div class="flex justify-center">
+            <button class="tab-button active shine" onclick="showTab('executive-summary')">Executive Summary</button>
+            <button class="tab-button shine" onclick="showTab('idea-comparator')">Idea Comparator</button>
+            <button class="tab-button shine" onclick="showTab('e-waste-venture')">E-Waste Venture</button>
+            <button class="tab-button shine" onclick="showTab('urban-farming')">Urban Farming</button>
+            <button class="tab-button shine" onclick="showTab('calligraphy')">Calligraphy</button>
+            <button class="tab-button shine" onclick="showTab('vet-app')">Vet App</button>
+            <button class="tab-button shine" onclick="showTab('digital-marketing')">Digital Marketing</button>
+        </div>
+    </div>
+
+    <script>
+        // Tab content data
+        const tabContent = {
+            'executive-summary': `
+                <h1 class="text-2xl font-bold mb-4">Market Opportunity Overview</h1>
+                <p class="mb-6">Egypt's economy in 2025 presents a fertile ground for innovative startups, particularly those led by university students. With a GDP growth projected at 3.8-4.7%, a thriving startup ecosystem that raised $339 million in H1 2025, and over 3 million university students, sectors like sustainability, agritech, cultural e-commerce, and digital health services offer low-capital entry points. This analyzer breaks down the four most promising ideas.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="metric-card shine">
+                        <div class="text-2xl font-bold text-purple-600">81.9%</div>
+                        <div class="font-bold text-lg">Internet Penetration</div>
+                        <div class="text-sm">96.3M users</div>
+                    </div>
+                    <div class="metric-card shine">
+                        <div class="text-2xl font-bold text-purple-600">43.1%</div>
+                        <div class="font-bold text-lg">Social Media Penetration</div>
+                        <div class="text-sm">50.7M users</div>
+                    </div>
+                    <div class="metric-card shine">
+                        <div class="text-2xl font-bold text-purple-600">24.5</div>
+                        <div class="font-bold text-lg">Median Age</div>
+                    </div>
+                    <div class="metric-card shine">
+                        <div class="text-2xl font-bold text-purple-600">$339M</div>
+                        <div class="font-bold text-lg">H1 2025 Startup Funding</div>
+                    </div>
+                </div>
+            `,
+            'idea-comparator': `
+                <h1 class="text-2xl font-bold mb-4">Side-by-Side Venture Analysis</h1>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>E-Waste Sorting</th>
+                                <th>Urban Farming Kits</th>
+                                <th>Arabic Calligraphy</th>
+                                <th>Mobile Vet App</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Core Concept</td>
+                                <td>Collect & dismantle e-waste for resale</td>
+                                <td>Sell DIY hydroponic kits & services</td>
+                                <td>Online platform for custom calligraphy art</td>
+                                <td>On-demand app for home vet visits</td>
+                            </tr>
+                            <tr>
+                                <td>Target Customer</td>
+                                <td>Eco-conscious urban residents/businesses</td>
+                                <td>Urban families</td>
+                                <td>Cultural enthusiasts, gift buyers</td>
+                                <td>Urban pet owners</td>
+                            </tr>
+                            <tr>
+                                <td>Key Problem Solved</td>
+                                <td>Informal e-waste handling (260k tons/yr)</td>
+                                <td>Urban food scarcity & high prices</td>
+                                <td>Modernizing traditional crafts</td>
+                                <td>Lack of convenient pet care</td>
+                            </tr>
+                            <tr>
+                                <td>Startup Cost (USD)</td>
+                                <td>$~55,000</td>
+                                <td>$550</td>
+                                <td>$100</td>
+                                <td>$5,000</td>
+                            </tr>
+                            <tr>
+                                <td>Startup Cost (EGP)</td>
+                                <td>~1,000,000 EGP</td>
+                                <td>~17,000 EGP</td>
+                                <td>~3,000 EGP</td>
+                                <td>~155,000 EGP</td>
+                            </tr>
+                            <tr>
+                                <td>Revenue Potential (USD/mo)</td>
+                                <td>$1,000 - $50,000</td>
+                                <td>$1,000 - $40,000</td>
+                                <td>$1,000 - $830,000</td>
+                                <td>$2,000 - $500,000</td>
+                            </tr>
+                            <tr>
+                                <td>Primary Marketing Channel</td>
+                                <td>Facebook / Instagram</td>
+                                <td>YouTube / Instagram</td>
+                                <td>Instagram / Facebook</td>
+                                <td>Facebook / WhatsApp</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-8">
+                    <canvas id="startupCostChart" height="100"></canvas>
+                </div>
+            `,
+            'e-waste-venture': `
+                <h1 class="text-2xl font-bold mb-4">1. E-Waste Sorting and Dismantling Service</h1>
+                <p class="mb-6">A low-tech operation collecting and manually sorting electronic waste for resale, targeting urban households and businesses. Addresses a formal market gap with 260,000 tons generated annually.</p>
+                
+                <div class="swot-grid mb-6">
+                    <div class="swot-cell">
+                        <div class="swot-title text-green-600">Strengths</div>
+                        <ul class="list-disc pl-5">
+                            <li>Low-tech startup</li>
+                            <li>Environmental appeal</li>
+                            <li>High margins (e.g., 150k EGP/ton for RAM)</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-red-600">Weaknesses</div>
+                        <ul class="list-disc pl-5">
+                            <li>Regulatory permits</li>
+                            <li>Complex initial supply chain</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-blue-600">Opportunities</div>
+                        <ul class="list-disc pl-5">
+                            <li>NGO/Municipality partnerships</li>
+                            <li>Rural expansion (80k tons potential)</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-yellow-600">Threats</div>
+                        <ul class="list-disc pl-5">
+                            <li>Informal sector competition</li>
+                            <li>Fluctuating global metal prices</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-bold mb-3">Marketing Mix</h2>
+                <table class="marketing-mix-table mb-6">
+                    <tr>
+                        <th>Product</th>
+                        <td>Sorted e-waste components (PCBs, metals); Certification of eco-friendly disposal</td>
+                    </tr>
+                    <tr>
+                        <th>Price</th>
+                        <td>Free collection; Resale at market rates (80k-150k EGP/ton)</td>
+                    </tr>
+                    <tr>
+                        <th>Place</th>
+                        <td>Urban collection via app; Dismantling in low-rent Cairo/Alex warehouses</td>
+                    </tr>
+                    <tr>
+                        <th>Promotion</th>
+                        <td>Social media eco-campaigns; University partnerships</td>
+                    </tr>
+                    <tr>
+                        <th>People</th>
+                        <td>Student teams + local hires</td>
+                    </tr>
+                    <tr>
+                        <th>Process</th>
+                        <td>App-based booking -> On-site pickup -> Manual sorting < 24h</td>
+                    </tr>
+                    <tr>
+                        <th>Physical Evidence</th>
+                        <td>Branded collection bags; Recycling certificates</td>
+                    </tr>
+                </table>
+                
+                <h2 class="text-xl font-bold mb-3">Financials</h2>
+                <div class="overflow-x-auto">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CAPEX</td>
+                                <td>1M EGP</td>
+                            </tr>
+                            <tr>
+                                <td>Annual OPEX (Y1)</td>
+                                <td>4M EGP</td>
+                            </tr>
+                            <tr>
+                                <td>IRR</td>
+                                <td>63%</td>
+                            </tr>
+                            <tr>
+                                <td>Payback Period</td>
+                                <td>3 years</td>
+                            </tr>
+                            <tr>
+                                <td>Job Creation</td>
+                                <td>4-6 direct jobs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `,
+            'urban-farming': `
+                <h1 class="text-2xl font-bold mb-4">2. Urban Rooftop Farming Kits and Services</h1>
+                <p class="mb-6">Addressing urban food scarcity and high vegetable prices (up 20% in 2025) by selling DIY hydroponic kits and offering installation/maintenance services.</p>
+                
+                <div class="swot-grid mb-6">
+                    <div class="swot-cell">
+                        <div class="swot-title text-green-600">Strengths</div>
+                        <ul class="list-disc pl-5">
+                            <li>Very low capital</li>
+                            <li>Promotes sustainability</li>
+                            <li>Flexible for students</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-red-600">Weaknesses</div>
+                        <ul class="list-disc pl-5">
+                            <li>Technical knowledge required</li>
+                            <li>Urban space limitations</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-blue-600">Opportunities</div>
+                        <ul class="list-disc pl-5">
+                            <li>Gov't green subsidies</li>
+                            <li>Real estate partnerships</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-yellow-600">Threats</div>
+                        <ul class="list-disc pl-5">
+                            <li>Weather variability</li>
+                            <li>Competition from imported produce</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-bold mb-3">Marketing Mix</h2>
+                <table class="marketing-mix-table">
+                    <tr>
+                        <th>Product</th>
+                        <td>Hydroponic kits (pipes, nutrients, seeds) + installation service</td>
+                    </tr>
+                    <tr>
+                        <th>Price</th>
+                        <td>Kits: 500-1,000 EGP; Service: 200 EGP/hour</td>
+                    </tr>
+                    <tr>
+                        <th>Place</th>
+                        <td>Online sales; Delivery in Cairo/Alex; Pop-up demos at unis</td>
+                    </tr>
+                    <tr>
+                        <th>Promotion</th>
+                        <td>Instagram tutorials; Eco-influencer collaborations</td>
+                    </tr>
+                    <tr>
+                        <th>People</th>
+                        <td>Agronomy students as installers</td>
+                    </tr>
+                    <tr>
+                        <th>Process</th>
+                        <td>Online order -> Delivery/install < 48h -> Follow-up support</td>
+                    </tr>
+                    <tr>
+                        <th>Physical Evidence</th>
+                        <td>Branded kits; Before/after photos</td>
+                    </tr>
+                </table>
+            `,
+            'calligraphy': `
+                <h1 class="text-2xl font-bold mb-4">3. Customized Arabic Calligraphy Online Platform</h1>
+                <p class="mb-6">An e-commerce site offering personalized calligraphy for décor, gifts, and branding, blending tradition with digital sales.</p>
+                
+                <div class="swot-grid mb-6">
+                    <div class="swot-cell">
+                        <div class="swot-title text-green-600">Strengths</div>
+                        <ul class="list-disc pl-5">
+                            <li>Cultural uniqueness</li>
+                            <li>Digital scalability</li>
+                            <li>No inventory (on-demand)</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-red-600">Weaknesses</div>
+                        <ul class="list-disc pl-5">
+                            <li>Artistic skill dependency</li>
+                            <li>Intellectual property issues</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-blue-600">Opportunities</div>
+                        <ul class="list-disc pl-5">
+                            <li>Export to Arab diaspora</li>
+                            <li>Wedding/event partnerships</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-yellow-600">Threats</div>
+                        <ul class="list-disc pl-5">
+                            <li>Copycats</li>
+                            <li>Shifting digital art trends</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-bold mb-3">Marketing Mix</h2>
+                <table class="marketing-mix-table">
+                    <tr>
+                        <th>Product</th>
+                        <td>Custom calligraphy designs (physical & digital)</td>
+                    </tr>
+                    <tr>
+                        <th>Price</th>
+                        <td>200-500 EGP per piece</td>
+                    </tr>
+                    <tr>
+                        <th>Place</th>
+                        <td>Online store; Nationwide shipping</td>
+                    </tr>
+                    <tr>
+                        <th>Promotion</th>
+                        <td>Social ads for newlyweds; SEO for 'Arabic art gifts'</td>
+                    </tr>
+                    <tr>
+                        <th>People</th>
+                        <td>Art students & freelance calligraphers</td>
+                    </tr>
+                    <tr>
+                        <th>Process</th>
+                        <td>Upload request -> Approve design -> Produce/Ship in 5 days</td>
+                    </tr>
+                    <tr>
+                        <th>Physical Evidence</th>
+                        <td>High-quality packaging; Digital previews</td>
+                    </tr>
+                </table>
+            `,
+            'vet-app': `
+                <h1 class="text-2xl font-bold mb-4">4. Mobile Veterinary Services App</h1>
+                <p class="mb-6">An on-demand app connecting pet owners with mobile vets for home visits, filling gaps in convenient pet care amid urban growth.</p>
+                
+                <div class="swot-grid mb-6">
+                    <div class="swot-cell">
+                        <div class="swot-title text-green-600">Strengths</div>
+                        <ul class="list-disc pl-5">
+                            <li>Superior convenience</li>
+                            <li>Low overhead (no clinic)</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-red-600">Weaknesses</div>
+                        <ul class="list-disc pl-5">
+                            <li>Vet licensing & logistics</li>
+                            <li>Transportation management</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-blue-600">Opportunities</div>
+                        <ul class="list-disc pl-5">
+                            <li>Partner with pet stores</li>
+                            <li>Expand to grooming</li>
+                        </ul>
+                    </div>
+                    <div class="swot-cell">
+                        <div class="swot-title text-yellow-600">Threats</div>
+                        <ul class="list-disc pl-5">
+                            <li>Vet shortages</li>
+                            <li>Regulatory changes</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-bold mb-3">Marketing Mix</h2>
+                <table class="marketing-mix-table">
+                    <tr>
+                        <th>Product</th>
+                        <td>Home vet visits, telemedicine add-ons</td>
+                    </tr>
+                    <tr>
+                        <th>Price</th>
+                        <td>300-600 EGP per visit</td>
+                    </tr>
+                    <tr>
+                        <th>Place</th>
+                        <td>App bookings in major cities</td>
+                    </tr>
+                    <tr>
+                        <th>Promotion</th>
+                        <td>Pet influencer partnerships; Google Ads</td>
+                    </tr>
+                    <tr>
+                        <th>People</th>
+                        <td>Veterinary students/interns</td>
+                    </tr>
+                    <tr>
+                        <th>Process</th>
+                        <td>Book via app -> Vet visit within hours</td>
+                    </tr>
+                    <tr>
+                        <th>Physical Evidence</th>
+                        <td>Branded vans; Post-visit digital reports</td>
+                    </tr>
+                </table>
+            `,
+            'digital-marketing': `
+                <h1 class="text-2xl font-bold mb-4">Egypt's 2025 Digital Landscape & Strategy</h1>
+                <p class="mb-6">Understanding the audience and platform preferences is critical for success. Egypt has 96.3M internet users (81.9% penetration), but a significant urban (84%) vs. rural (63%) divide.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h2 class="text-xl font-bold mb-4">Social Media Gender Split</h2>
+                        <canvas id="genderSplitChart" height="200"></canvas>
+                        <div class="mt-4">
+                            <ul class="list-disc pl-5">
+                                <li>Median Age: 24.5</li>
+                                <li>18-34 age group is dominant</li>
+                                <li>Daily social media use: 2h 20m</li>
+                                <li>Average user has 8 social accounts</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold mb-4">Platform Analysis</h2>
+                        <div class="overflow-x-auto">
+                            <table class="grid-table">
+                                <thead>
+                                    <tr>
+                                        <th>Platform</th>
+                                        <th>Users</th>
+                                        <th>Reach</th>
+                                        <th>Key Demographics</th>
+                                        <th>Startup Utility</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Facebook</td>
+                                        <td>48.7M</td>
+                                        <td>41.4%</td>
+                                        <td>25-34 (60.6% Male)</td>
+                                        <td>Broad awareness for E-Waste, Vet App</td>
+                                    </tr>
+                                    <tr>
+                                        <td>YouTube</td>
+                                        <td>50.7M</td>
+                                        <td>43.1%</td>
+                                        <td>Adults 18+ (55% Male)</td>
+                                        <td>Tutorials for Urban Farming</td>
+                                    </tr>
+                                    <tr>
+                                        <td>TikTok</td>
+                                        <td>41.3M</td>
+                                        <td>56.1% (adults)</td>
+                                        <td>18-34 dominant</td>
+                                        <td>Viral short videos for all ideas</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Instagram</td>
+                                        <td>20.1M</td>
+                                        <td>17.1%</td>
+                                        <td>18-24 (53.4% Male)</td>
+                                        <td>Visual storytelling for Calligraphy, Farming</td>
+                                    </tr>
+                                    <tr>
+                                        <td>WhatsApp</td>
+                                        <td>35.4M</td>
+                                        <td>30.1%</td>
+                                        <td>25-34 (60.1% Male)</td>
+                                        <td>Customer service & sales for all ideas</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-bold mb-4">Recommended Ad Budget Allocation by Platform (%)</h2>
+                <div class="mt-4">
+                    <canvas id="budgetAllocationChart" height="100"></canvas>
+                </div>
+            `
+        };
+
+        // Show tab content
+        function showTab(tabId) {
+            // Update content area
+            document.getElementById('content-area').innerHTML = tabContent[tabId];
+            
+            // Update active tab button
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Initialize charts if needed
+            if (tabId === 'idea-comparator') {
+                initStartupCostChart();
+            } else if (tabId === 'digital-marketing') {
+                initGenderSplitChart();
+                initBudgetAllocationChart();
+            }
+        }
+
+        // Initialize startup cost comparison chart
+        function initStartupCostChart() {
+            const ctx = document.getElementById('startupCostChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['E-Waste', 'Urban Farming', 'Calligraphy', 'Vet App'],
+                    datasets: [{
+                        label: 'USD',
+                        data: [55000, 550, 100, 5000],
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Startup Cost Comparison (USD)'
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize gender split chart
+        function initGenderSplitChart() {
+            const ctx = document.getElementById('genderSplitChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{
+                        data: [58.5, 41.5],
+                        backgroundColor: ['#36A2EB', '#FF6384']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Social Media Gender Split'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize budget allocation chart
+        function initBudgetAllocationChart() {
+            const ctx = document.getElementById('budgetAllocationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Facebook', 'Instagram', 'YouTube', 'TikTok', 'WhatsApp'],
+                    datasets: [
+                        {
+                            label: 'E-Waste',
+                            data: [40, 30, 10, 15, 5],
+                            backgroundColor: '#FF6384'
+                        },
+                        {
+                            label: 'Urban Farming',
+                            data: [20, 35, 25, 15, 5],
+                            backgroundColor: '#36A2EB'
+                        },
+                        {
+                            label: 'Calligraphy',
+                            data: [25, 50, 5, 15, 5],
+                            backgroundColor: '#FFCE56'
+                        },
+                        {
+                            label: 'Vet App',
+                            data: [30, 20, 10, 10, 30],
+                            backgroundColor: '#4BC0C0'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Recommended Ad Budget Allocation by Platform (%)'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize first tab
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('executive-summary');
+        });
+    </script>
+</body>
+</html>
